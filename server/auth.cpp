@@ -99,7 +99,7 @@ bool check_ldap_login(const std::string& username, const std::string& password){
         return false;
     }
 
-    std::string uri = "ldap://" + std::string(TW_LDAP_HOST) + ":" + std::to_string(LDAP_PORT);
+    std::string uri = "ldap://" + std::string(TW_LDAP_HOST) + ":" + std::to_string(TW_LDAP_PORT);
     LDAP* ld = nullptr;
 
     if(ldap_initialize(&ld, uri.c_str()) != LDAP_SUCCESS || ld == nullptr){
@@ -109,8 +109,8 @@ bool check_ldap_login(const std::string& username, const std::string& password){
     int protocol_version = LDAP_VERSION3;
     ldap_set_option(ld, LDAP_OPT_PROTOCOL_VERSION, &protocol_version);
 
-    // a search finds a matching entry dn, use that instead
-    std::string user_dn = "uid=" + username + "," + TW_LDAP_BASE_DN;
+    //default to People OU under base DN, and overwrite if search finds an entry DN
+    std::string user_dn = "uid=" + username + ",ou=People," + TW_LDAP_BASE_DN;
 
     LDAPMessage* search_result = nullptr;
     std::string filter = "(uid=" + username + ")";
@@ -126,7 +126,9 @@ bool check_ldap_login(const std::string& username, const std::string& password){
                 ldap_memfree(dn_ptr);
             }
         }
-        ldap_msgfree(search_result);
+        if (search_result != nullptr){
+            ldap_msgfree(search_result);
+        }
     }
 
     BerValue cred;
