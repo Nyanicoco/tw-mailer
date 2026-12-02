@@ -3,6 +3,17 @@
 
 #include <cerrno>
 #include <unistd.h>
+#include <mutex>
+#include <ostream>
+
+namespace {
+std::mutex g_log_mutex;
+} // namespace
+
+void log_line(std::ostream& os, const std::string& msg) {
+    std::lock_guard<std::mutex> lock(g_log_mutex);
+    os << msg << '\n';
+}
 
 bool read_line(int fd, std::string& buffer, std::string& out_line){
     out_line.clear();

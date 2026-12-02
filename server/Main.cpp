@@ -132,8 +132,7 @@ void handle_client(int client_fd, std::string client_ip,
     }
 
     close(client_fd);
-    std::cout << "Client disconnected (" << client_ip << ", fd " << client_fd << ")\n";
-}
+    log_line(std::cout, "Client disconnected (" + client_ip + ", fd " + std::to_string(client_fd) + ")");}
 } // namespace
 
 int main(int argc, char* argv[]) {
@@ -177,8 +176,7 @@ int main(int argc, char* argv[]) {
     fs::create_directories(spool_dir);
     load_blacklist(blacklist_file);
 
-    std::cout << "Server listening on port " << port
-              << " | Spool directory: " << spool_dir << "\n";
+    log_line(std::cout, "Server listening on port " + std::to_string(port) + " | Spool directory: " + spool_dir);
 
     while (true) {
         sockaddr_in cli_addr{};
@@ -197,7 +195,7 @@ int main(int argc, char* argv[]) {
         inet_ntop(AF_INET, &cli_addr.sin_addr, ip_str, sizeof(ip_str));
         std::string client_ip(ip_str);
 
-        std::cout << "Connection established from " << client_ip << " (fd " << client_fd << ")\n";
+        log_line(std::cout, "Connection established from " + client_ip + " (fd " + std::to_string(client_fd) + ")");
 
         //spawn a detached thread so multiple clients can be handled concurrently
         std::thread client_thread(handle_client, client_fd, client_ip, spool_dir, blacklist_file);

@@ -8,6 +8,7 @@
 #include <map>
 #include <mutex>
 #include <utility>
+#include "net_io.h"
 
 namespace {
 const char* TW_LDAP_HOST = "ldap.technikum-wien.at";
@@ -25,7 +26,7 @@ std::map<std::string, std::time_t> g_blacklisted_ips;
 void save_blacklist_locked(const std::string& blacklist_file){
     std::ofstream out(blacklist_file, std::ios::trunc);
     if (!out.is_open()){
-        std::cerr << "Could not write blacklist file: " << blacklist_file << "\n";
+        log_line(std::cerr, "Could not write blacklist file: " + blacklist_file);
         return;
     }
 
